@@ -8,7 +8,9 @@ Semiconductor Manufacturing (vol. 39, no. 4, pp. 867–878, 2026).
 A reference image and a test image are encoded by a Siamese ResNet18 encoder. The resulting difference
 features are passed to a pixel-wise classification decoder in the first stage and to normalizing flows in the
 second stage. The final anomaly map is obtained as the weighted sum of the two branches,
-`A = (1 - w) * A_flow + w * A_classification`. The following methods are implemented.
+`A = (1 - w) * A_flow + w * A_classification`. Twin-PCA (`twin_pca`) is the proposed method, which uses
+the projection-based co-attention, and Twin-vanilla (`twin_vanilla`) and Twin-CCA (`twin_cca`) are its
+variants for comparison.
 
 | `--method`     | Comparison of reference and test features |
 |----------------|-------------------------------------------|
@@ -24,46 +26,46 @@ is evaluated on the other.
 
 **Same domain**
 
-| `--method`     | wafer                 | chip_side             | ball_side             |
-|----------------|-----------------------|-----------------------|-----------------------|
-| `twin_vanilla` | 95.62 / 89.26         | 73.09 / 70.63         | 82.49 / 77.44         |
-| `twin_cca`     | 96.65 / 91.89         | 77.43 / 74.33         | 84.65 / 79.30         |
-| `twin_pca`     | **97.19** / **93.36** | **77.77** / **74.51** | **85.38** / **80.15** |
+| `--method`            | wafer                 | chip_side             | ball_side             |
+|-----------------------|-----------------------|-----------------------|-----------------------|
+| `twin_vanilla`        | 95.62 / 89.26         | 73.09 / 70.63         | 82.49 / 77.44         |
+| `twin_cca`            | 96.65 / 91.89         | 77.43 / 74.33         | 84.65 / 79.30         |
+| `twin_pca` (proposed) | **97.19** / **93.36** | **77.77** / **74.51** | **85.38** / **80.15** |
 
 **Cross domain**
 
-| `--method`     | chip_side → ball_side | ball_side → chip_side |
-|----------------|-----------------------|-----------------------|
-| `twin_vanilla` | 81.33 / 77.86         | 43.67 / 45.99         |
-| `twin_cca`     | 82.63 / 79.17         | **48.91** / 51.00     |
-| `twin_pca`     | **83.34** / **79.36** | 47.01 / **52.29**     |
+| `--method`            | chip_side → ball_side | ball_side → chip_side |
+|-----------------------|-----------------------|-----------------------|
+| `twin_vanilla`        | 81.33 / 77.86         | 43.67 / 45.99         |
+| `twin_cca`            | 82.63 / 79.17         | **48.91** / 51.00     |
+| `twin_pca` (proposed) | **83.34** / **79.36** | 47.01 / **52.29**     |
 
 <details>
 <summary>Results of each branch and the weights <code>w</code></summary>
 
 **AUPR and F1-max of the classification branch**
 
-| `--method`     | wafer         | chip_side     | ball_side     | chip → ball   | ball → chip   |
-|----------------|---------------|---------------|---------------|---------------|---------------|
-| `twin_vanilla` | 95.04 / 88.81 | 70.80 / 68.60 | 79.71 / 73.65 | 78.99 / 75.72 | 41.10 / 43.35 |
-| `twin_cca`     | 95.09 / 90.75 | 73.99 / 69.94 | 82.27 / 77.40 | 79.18 / 74.43 | 23.88 / 31.36 |
-| `twin_pca`     | 96.39 / 93.17 | 75.45 / 72.13 | 83.60 / 78.09 | 80.94 / 77.52 | 34.14 / 38.56 |
+| `--method`            | wafer         | chip_side     | ball_side     | chip → ball   | ball → chip   |
+|-----------------------|---------------|---------------|---------------|---------------|---------------|
+| `twin_vanilla`        | 95.04 / 88.81 | 70.80 / 68.60 | 79.71 / 73.65 | 78.99 / 75.72 | 41.10 / 43.35 |
+| `twin_cca`            | 95.09 / 90.75 | 73.99 / 69.94 | 82.27 / 77.40 | 79.18 / 74.43 | 23.88 / 31.36 |
+| `twin_pca` (proposed) | 96.39 / 93.17 | 75.45 / 72.13 | 83.60 / 78.09 | 80.94 / 77.52 | 34.14 / 38.56 |
 
 **AUPR and F1-max of the normalizing flow branch**
 
-| `--method`     | wafer         | chip_side     | ball_side     | chip → ball   | ball → chip   |
-|----------------|---------------|---------------|---------------|---------------|---------------|
-| `twin_vanilla` | 89.69 / 83.96 | 25.87 / 26.69 | 46.54 / 46.78 | 49.51 / 48.68 | 19.35 / 23.87 |
-| `twin_cca`     | 94.66 / 88.52 | 30.78 / 35.90 | 67.76 / 69.25 | 51.75 / 54.11 | 42.89 / 49.47 |
-| `twin_pca`     | 94.58 / 89.53 | 33.61 / 37.52 | 71.12 / 70.14 | 55.98 / 55.46 | 47.01 / 52.29 |
+| `--method`            | wafer         | chip_side     | ball_side     | chip → ball   | ball → chip   |
+|-----------------------|---------------|---------------|---------------|---------------|---------------|
+| `twin_vanilla`        | 89.69 / 83.96 | 25.87 / 26.69 | 46.54 / 46.78 | 49.51 / 48.68 | 19.35 / 23.87 |
+| `twin_cca`            | 94.66 / 88.52 | 30.78 / 35.90 | 67.76 / 69.25 | 51.75 / 54.11 | 42.89 / 49.47 |
+| `twin_pca` (proposed) | 94.58 / 89.53 | 33.61 / 37.52 | 71.12 / 70.14 | 55.98 / 55.46 | 47.01 / 52.29 |
 
 **Weight `w` of the final anomaly map**
 
-| `--method`     | wafer | chip_side | ball_side | chip → ball | ball → chip |
-|----------------|-------|-----------|-----------|-------------|-------------|
-| `twin_vanilla` | 0.08  | 0.78      | 0.66      | 0.74        | 0.73        |
-| `twin_cca`     | 0.08  | 0.70      | 0.61      | 0.67        | 0.02        |
-| `twin_pca`     | 0.05  | 0.76      | 0.65      | 0.69        | 0.00        |
+| `--method`            | wafer | chip_side | ball_side | chip → ball | ball → chip |
+|-----------------------|-------|-----------|-----------|-------------|-------------|
+| `twin_vanilla`        | 0.08  | 0.78      | 0.66      | 0.74        | 0.73        |
+| `twin_cca`            | 0.08  | 0.70      | 0.61      | 0.67        | 0.02        |
+| `twin_pca` (proposed) | 0.05  | 0.76      | 0.65      | 0.69        | 0.00        |
 
 Unless `w` is specified with `--w`, it is determined by a grid search that maximizes the AUPR on the test set.
 The values obtained without this option may therefore differ slightly from those reported above.
