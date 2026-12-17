@@ -172,6 +172,24 @@ Here, `<type>` denotes either `good` or a defect type. Each image file contains 
 and their two masks arranged side by side. The first stage is trained with the stored synthetic sets in
 `syn_root`, and new sets can be generated with `generate_synthetic_defects.py`.
 
+## Citation
+
+If this code or the dataset is useful for your research, please consider citing the following paper.
+
+```bibtex
+@article{oh2026comparison,
+  title   = {Comparison-Based Anomaly Detection of Semiconductor Devices With a Projection-Based Co-Attention Module},
+  author  = {Oh, Seungmi and Kim, Jeongtae},
+  journal = {IEEE Transactions on Semiconductor Manufacturing},
+  volume  = {39},
+  number  = {4},
+  pages   = {867--878},
+  year    = {2026},
+  month   = nov,
+  doi     = {10.1109/TSM.2026.3730269}
+}
+```
+
 ## Acknowledgments
 
 Parts of this code are based on the following open-source projects. We sincerely thank the authors for making
